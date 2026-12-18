@@ -1,0 +1,24 @@
+# Secrets & Environment
+.env
+*.local
+
+# Python
+backend/.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+backend/*.db
+backend/tmp_videos/
+*.log
+
+# Node / Web
+web-dashboard/node_modules/
+web-dashboard/dist/
+web-dashboard/tsconfig.tsbuildinfo
+
+# Android
+android-app/.gradle/
+android-app/.kotlin/
+android-app/local.properties
+android-app/app/build/
+!android-app/releases/*.apk

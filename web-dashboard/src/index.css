@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --robo-cherry: #FFB7C5;
+  --robo-light-pink: #FFE1EC;
+  --robo-deep-rose: #C22659;
+  --robo-deep-rose-hover: #A91E4B;
+  --robo-blush: #FFF7FA;
+  --robo-white: #FFFFFF;
+  --robo-ink: #201A24;
+  --robo-muted: #6E6070;
+  --robo-border: #F1DCE5;
+  --robo-plum: #281926;
+  --robo-mint: #10B981;
+  --robo-amber: #F59E0B;
+}
+
+body {
+  font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--robo-blush);
+  color: var(--robo-ink);
+  word-break: keep-all;
+}
+
+/* Robo UI Motion Specs (Robo_UI_Motion_40.md) */
+@keyframes roboFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes roboSlideInRight {
+  from {
+    opacity: 0.7;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes roboScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes roboToastUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.robo-fade {
+  animation: roboFadeIn 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.robo-drawer {
+  animation: roboSlideInRight 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.robo-scale {
+  animation: roboScaleIn 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.robo-toast {
+  animation: roboToastUp 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.robo-card {
+  background: #ffffff;
+  border: 1px solid var(--robo-border);
+  box-shadow: 0 2px 12px rgba(40, 25, 38, 0.04);
+}
+
+.robo-paper {
+  background: linear-gradient(180deg, #FCF8F3 0%, #FAF5EE 100%);
+  border: 1px solid #EFE5DA;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robo-fade,
+  .robo-drawer,
+  .robo-scale,
+  .robo-toast {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

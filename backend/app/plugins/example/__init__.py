@@ -1,0 +1,1 @@
+"""Example observer plugin package."""
