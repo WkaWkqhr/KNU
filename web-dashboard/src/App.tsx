@@ -15,7 +15,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
-import { api } from "./api/client";
+import { api, IS_DEMO_MODE, subscribeDemoUpdates } from "./api/client";
 import type { EdtechOverview, SessionSummary, StudentCard } from "./types/domain";
 import { SessionSetupPanel } from "./components/SessionSetupPanel";
 import { ClassroomGrid } from "./components/ClassroomGrid";
@@ -46,7 +46,7 @@ export default function App() {
   const [activeSession, setActiveSession] = useState<SessionSummary | null>(null);
   const [students, setStudents] = useState<StudentCard[]>([]);
   const [edtechOverview, setEdtechOverview] = useState<EdtechOverview | null>(null);
-  const [tab, setTab] = useState<TabKey>("setup");
+  const [tab, setTab] = useState<TabKey>(IS_DEMO_MODE ? "classroom" : "setup");
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [returnTab, setReturnTab] = useState<TabKey>("classroom");
   const [classroomFilter, setClassroomFilter] = useState<"all" | "interview" | "recheck" | "writing" | "sync_wait">("all");
@@ -109,6 +109,16 @@ export default function App() {
       return;
     }
     loadStudents(activeSession.id);
+
+    if (IS_DEMO_MODE) {
+      const unsubscribe = subscribeDemoUpdates((updatedSessionId) => {
+        if (updatedSessionId === activeSession.id) {
+          loadStudents(activeSession.id);
+        }
+        loadSessions();
+      });
+      return unsubscribe;
+    }
 
     const ws = new WebSocket(api.wsTeacherUrl(activeSession.id));
     wsRef.current = ws;
@@ -311,6 +321,11 @@ export default function App() {
               <span className="font-semibold text-[#201A24] truncate">
                 {shortBreadcrumbTitle}
               </span>
+              {IS_DEMO_MODE && (
+                <span className="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF0F5] border border-[#F1DCE5] text-[#C22659] shrink-0">
+                  웹 데모
+                </span>
+              )}
             </div>
           </div>
 

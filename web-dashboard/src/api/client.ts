@@ -1,3 +1,4 @@
+import { demoApi, subscribeDemoUpdates } from "../demo/demoClient";
 import type {
   AISettings,
   EdtechOverview,
@@ -18,10 +19,32 @@ import type {
   TriageGroup,
 } from "../types/domain";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) || "";
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || "").trim();
 const WS_BASE =
-  (import.meta.env.VITE_WS_BASE_URL as string | undefined) ||
+  ((import.meta.env.VITE_WS_BASE_URL as string | undefined) || "").trim() ||
   `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`;
+
+function detectDemoMode(): boolean {
+  const envFlag = ((import.meta.env.VITE_DEMO_MODE as string | undefined) || "")
+    .trim()
+    .toLowerCase();
+  if (envFlag === "true" || envFlag === "1") return true;
+  if (envFlag === "false" || envFlag === "0") return false;
+
+  if (typeof window !== "undefined") {
+    const queryDemo = new URLSearchParams(window.location.search).get("demo");
+    if (queryDemo === "1" || queryDemo === "true") return true;
+    if (queryDemo === "0" || queryDemo === "false") return false;
+
+    const host = window.location.hostname;
+    const isLocal = host === "localhost" || host === "127.0.0.1" || host === "::1";
+    if (!API_BASE && !isLocal) return true;
+  }
+  return false;
+}
+
+export const IS_DEMO_MODE = detectDemoMode();
+export { subscribeDemoUpdates };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -38,7 +61,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const api = {
+const liveApi = {
   qrUrl: (sessionId: string) => `${API_BASE}/api/sessions/${sessionId}/qr`,
 
   wsTeacherUrl: (sessionId: string) => `${WS_BASE}/ws/teacher/${sessionId}`,
@@ -233,3 +256,5 @@ export const api = {
       method: "POST",
     }),
 };
+
+export const api: typeof liveApi = IS_DEMO_MODE ? demoApi : liveApi;
